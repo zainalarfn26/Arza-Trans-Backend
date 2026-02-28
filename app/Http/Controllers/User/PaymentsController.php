@@ -4,7 +4,9 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payments;
+use App\Models\Bookings;
 use Illuminate\Http\Request;
+use App\Models\Notification;
 
 class PaymentsController extends Controller
 {
@@ -32,6 +34,27 @@ class PaymentsController extends Controller
                     'paid_at' => now()
                 ]
             );
+
+            // Update booking status to confirmed if payment is settlement
+            if ($request->transaction_status === 'settlement') {
+                $booking = Bookings::find($request->booking_id);
+                if ($booking) {
+                    $booking->update(['status' => Bookings::STATUS_CONFIRMED]);
+                    
+                    // Create notification for admin
+                    $booking->load('car', 'user');
+                    Notification::createNotification(
+                        'payment_received',
+                        'Pembayaran Diterima',
+                        'Pembayaran untuk booking #' . $booking->id . ' sebesar Rp ' . number_format($request->gross_amount, 0, ',', '.') . ' telah diterima',
+                        [
+                            'booking_id' => $booking->id,
+                            'user_id' => $booking->user_id,
+                            'url' => route('admin.bookings.show', $booking->id),
+                        ]
+                    );
+                }
+            }
 
             return response()->json(['message' => 'Payment saved']);
         } catch (\Throwable $e) {

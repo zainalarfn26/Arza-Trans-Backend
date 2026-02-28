@@ -19,6 +19,11 @@ class Payments extends Model
         'paid_at',
     ];
 
+    protected $casts = [
+        'paid_at' => 'datetime',
+        'amount' => 'decimal:2',
+    ];
+
     public function booking()
     {
         return $this->belongsTo(Bookings::class, 'booking_id');

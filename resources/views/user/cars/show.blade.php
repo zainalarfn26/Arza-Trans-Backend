@@ -409,7 +409,112 @@
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     border-color: #667eea !important;
 }
+
+/* Reviews Section */
+.reviews-section {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    margin-top: 2rem;
+}
+.rating-summary {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    padding: 2rem;
+    border-radius: 15px;
+    text-align: center;
+}
+.rating-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #f59e0b;
+    line-height: 1;
+}
+.review-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border-left: 4px solid #fbbf24;
+    margin-bottom: 1rem;
+}
+.review-stars {
+    color: #fbbf24;
+    font-size: 1.1rem;
+}
+.rating-bar {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.rating-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+    transition: width 0.3s ease;
+}
 </style>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <div class="rating-summary">
+                    <div class="rating-number">{{ number_format($averageRating, 1) }}</div>
+                    <div class="my-2">
+                        @for($i = 1; $i <= 5; $i++)
+                            <span class="material-symbols-rounded" style="color: {{ $i <= round($averageRating) ? '#f59e0b' : '#e5e7eb' }}; font-size: 1.5rem;">star</span>
+                        @endfor
+                    </div>
+                    <p style="margin: 0; color: #92400e; font-weight: 600;">{{ $totalReviews }} Review</p>
+                </div>
+
+                <!-- Rating Distribution -->
+                <div class="mt-4">
+                    @foreach($ratingDistribution as $stars => $count)
+                        <div class="d-flex align-items-center mb-2">
+                            <span style="width: 60px; color: #4a5568; font-weight: 600;">{{ $stars }} <span class="material-symbols-rounded" style="font-size: 0.9rem; vertical-align: middle; color: #fbbf24;">star</span></span>
+                            <div class="rating-bar flex-grow-1 mx-2">
+                                <div class="rating-bar-fill" style="width: {{ $totalReviews > 0 ? ($count / $totalReviews * 100) : 0 }}%"></div>
+                            </div>
+                            <span style="width: 40px; text-align: right; color: #6b7280; font-size: 0.9rem;">{{ $count }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <h5 style="font-weight: 700; color: #1a202c; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span class="material-symbols-rounded" style="color: #fbbf24;">reviews</span>
+                    Review dari Customer
+                </h5>
+
+                @forelse($car->reviews as $review)
+                    <div class="review-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong style="color: #2d3748;">{{ $review->user->name }}</strong>
+                                <div class="review-stars mt-1">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <span class="material-symbols-rounded" style="font-size: 1rem;">{{ $i <= $review->rating ? 'star' : 'star_outline' }}</span>
+                                    @endfor
+                                </div>
+                            </div>
+                            <small style="color: #6b7280;">{{ $review->created_at->diffForHumans() }}</small>
+                        </div>
+                        @if($review->comment)
+                            <p style="margin: 0; color: #4a5568; line-height: 1.6;">{{ $review->comment }}</p>
+                        @endif
+                    </div>
+                @empty
+                    <div style="text-align: center; padding: 3rem 2rem; background: #f8f9fa; border-radius: 12px;">
+                        <span class="material-symbols-rounded" style="font-size: 3rem; color: #cbd5e0;">rate_review</span>
+                        <p style="margin-top: 1rem; color: #6b7280;">Belum ada review untuk mobil ini</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="modal fade modal-booking" id="bookingModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -424,6 +529,18 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" style="border-radius: 10px; margin-bottom: 1rem;">
+                        <strong><span class="material-symbols-rounded" style="font-size: 1rem; vertical-align: middle;">error</span> Kesalahan:</strong>
+                        <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem; font-size: 0.9rem;">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+                
                 <div class="car-info-alert">
                     <strong>
                         <span class="material-symbols-rounded" style="font-size: 1.2rem;">directions_car</span>
@@ -505,6 +622,16 @@
         title: 'Gagal',
         text: '{{ session('error') }}',
         confirmButtonColor: '#d33'
+    });
+</script>
+@endif
+
+<!-- Auto open modal if validation errors -->
+@if ($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+        bookingModal.show();
     });
 </script>
 @endif

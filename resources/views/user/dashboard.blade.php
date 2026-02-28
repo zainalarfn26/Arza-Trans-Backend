@@ -145,7 +145,8 @@
                                     <th>MOBIL</th>
                                     <th style="width: 120px;">TIPE</th>
                                     <th style="width: 220px;">PERIODE SEWA</th>
-                                    <th style="width: 150px; text-align: center;">STATUS</th>
+                                    <th style="width: 130px; text-align: center;">STATUS BOOKING</th>
+                                    <th style="width: 130px; text-align: center;">PEMBAYARAN</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -164,15 +165,21 @@
                                             {{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }} - {{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}
                                         </td>
                                         <td class="text-center">
+                                            <span class="badge {{ $booking->getStatusBadgeClass() }}" style="padding: 0.4rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">
+                                                <span class="material-symbols-rounded" style="font-size: 0.95rem; vertical-align: middle;">{{ $booking->getStatusIcon() }}</span>
+                                                {{ $booking->getStatusLabel() }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
                                             @if ($booking->payment)
                                                 <span class="badge bg-success" style="padding: 0.4rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">
                                                     <span class="material-symbols-rounded" style="font-size: 0.95rem; vertical-align: middle;">check_circle</span>
-                                                    Sudah Dibayar
+                                                    Lunas
                                                 </span>
                                             @else
-                                                <span class="badge bg-warning text-dark" style="padding: 0.4rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">
-                                                    <span class="material-symbols-rounded" style="font-size: 0.95rem; vertical-align: middle;">schedule</span>
-                                                    Belum Dibayar
+                                                <span class="badge bg-danger" style="padding: 0.4rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem;">
+                                                    <span class="material-symbols-rounded" style="font-size: 0.95rem; vertical-align: middle;">cancel</span>
+                                                    Belum Bayar
                                                 </span>
                                             @endif
                                         </td>

@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('assets/img/apple-icon.png') }}">
   <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
   <title>@yield('title', 'Dashboard')</title>
@@ -15,6 +16,7 @@
   <link href="{{ asset('assets/css/argon-dashboard.css?v=2.1.0') }}" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
   <!-- Google Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
   <!-- Flatpickr Date Picker -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -95,6 +97,22 @@
       background: transparent !important;
       border-top: 1px solid rgba(0, 0, 0, 0.05);
       margin-top: 2rem;
+    }
+  </style>
+  <style>
+    /* Notification dropdown fixes */
+    .main-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .navbar {
+      position: relative;
+      z-index: 1040;
+    }
+    
+    .dropdown-menu {
+      z-index: 1060 !important;
     }
   </style>
 </head>

@@ -21,14 +21,23 @@ class CarsListController extends Controller
     // Menampilkan detail mobil
    public function show($id)
 {
-    $car = Cars::with('type')->findOrFail($id);
+    $car = Cars::with(['type', 'reviews' => function($query) {
+        $query->where('is_approved', true)
+              ->with('user')
+              ->orderBy('created_at', 'desc');
+    }])->findOrFail($id);
 
     // Cek apakah user sudah pernah booking mobil ini
     $alreadyBooked = $car->bookings()
         ->where('user_id', auth()->id())
         ->exists();
 
-    return view('user.cars.show', compact('car', 'alreadyBooked'));
+    // Get average rating and rating distribution
+    $averageRating = $car->getAverageRating();
+    $totalReviews = $car->getReviewsCount();
+    $ratingDistribution = $car->getRatingDistribution();
+
+    return view('user.cars.show', compact('car', 'alreadyBooked', 'averageRating', 'totalReviews', 'ratingDistribution'));
 }
 
     // API untuk check ketersediaan mobil
@@ -36,9 +45,17 @@ class CarsListController extends Controller
     {
         $request->validate([
             'car_id' => 'required|exists:cars,id',
-            'start_date' => 'required|date',
+            'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
         ]);
+
+        // Cek tanggal masa lalu
+        if (strtotime($request->start_date) < strtotime(date('Y-m-d'))) {
+            return response()->json([
+                'available' => false,
+                'message' => 'Tanggal mulai sewa tidak boleh di masa lalu.'
+            ], 400);
+        }
 
         $hasConflict = \App\Models\Bookings::where('car_id', $request->car_id)
             ->where(function($query) use ($request) {

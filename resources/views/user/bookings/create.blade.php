@@ -192,6 +192,18 @@
                         </div>
                     @endif
 
+                    @if ($errors->any())
+                        <div class="alert alert-danger alert-dismissible fade show" style="border-radius: 12px; border: none; border-left: 4px solid #ef4444; margin-bottom: 1.5rem;">
+                            <strong><span class="material-symbols-rounded" style="font-size: 1.2rem; vertical-align: middle;">error</span> Terdapat Kesalahan:</strong>
+                            <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem;">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    @endif
+
                     <form action="{{ route('user.bookings.store') }}" method="POST">
                         @csrf
 

@@ -108,6 +108,139 @@
                 <div class="stats-decoration"></div>
             </div>
         </div>
+
+        <!-- Card: Total Revenue -->
+        <div class="col-md-6 col-lg-4">
+            <div class="stats-card card-gradient-indigo">
+                <div class="stats-icon">
+                    <i class="material-symbols-rounded">payments</i>
+                </div>
+                <div class="stats-content">
+                    <h6 class="stats-label">Total Revenue</h6>
+                    <h2 class="stats-value">Rp{{ number_format($totalRevenue, 0, ',', '.') }}</h2>
+                    <p class="stats-description">Pendapatan keseluruhan</p>
+                </div>
+                <div class="stats-decoration"></div>
+            </div>
+        </div>
+
+        <!-- Card: Monthly Revenue -->
+        <div class="col-md-6 col-lg-4">
+            <div class="stats-card card-gradient-pink">
+                <div class="stats-icon">
+                    <i class="material-symbols-rounded">trending_up</i>
+                </div>
+                <div class="stats-content">
+                    <h6 class="stats-label">Revenue Bulan Ini</h6>
+                    <h2 class="stats-value">Rp{{ number_format($monthlyRevenue, 0, ',', '.') }}</h2>
+                    <p class="stats-description">{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</p>
+                </div>
+                <div class="stats-decoration"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <!-- Revenue Chart -->
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="card-header-modern">
+                    <div class="header-icon bg-gradient-blue">
+                        <i class="material-symbols-rounded">show_chart</i>
+                    </div>
+                    <div>
+                        <h6 class="header-title">Grafik Revenue</h6>
+                        <p class="header-subtitle">6 Bulan Terakhir</p>
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 1.5rem;">
+                    <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Trends Chart -->
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="card-header-modern">
+                    <div class="header-icon bg-gradient-orange">
+                        <i class="material-symbols-rounded">insights</i>
+                    </div>
+                    <div>
+                        <h6 class="header-title">Tren Booking</h6>
+                        <p class="header-subtitle">6 Bulan Terakhir</p>
+                    </div>
+                </div>
+                <div class="card-body" style="padding: 1.5rem;">
+                    <canvas id="bookingChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Cars Section -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="modern-card">
+                <div class="card-header-modern">
+                    <div class="header-icon bg-gradient-green">
+                        <i class="material-symbols-rounded">star</i>
+                    </div>
+                    <div>
+                        <h6 class="header-title">Mobil Paling Populer</h6>
+                        <p class="header-subtitle">Berdasarkan jumlah booking</p>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table modern-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">RANK</th>
+                                    <th>MOBIL</th>
+                                    <th>TIPE</th>
+                                    <th style="text-align: center;">JUMLAH BOOKING</th>
+                                    <th style="text-align: right;">HARGA/HARI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($popularCars as $index => $car)
+                                    <tr>
+                                        <td>
+                                            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.1rem;">
+                                                {{ $index + 1 }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong style="color: #2d3748;">{{ $car->brand }} {{ $car->name }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ $car->type->name ?? '-' }}</span>
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <span class="badge bg-success" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                                                {{ $car->bookings_count }} booking
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <strong style="color: #667eea; font-size: 1.05rem;">Rp{{ number_format($car->price, 0, ',', '.') }}</strong>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <i class="material-symbols-rounded" style="font-size: 3rem; color: #cbd5e0;">search_off</i>
+                                            <p class="text-muted mt-2">Belum ada data</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Data Tables -->
@@ -631,5 +764,161 @@
         text-align: center;
     }
 }
+
+/* Additional gradient colors */
+.card-gradient-indigo {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card-gradient-pink {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.bg-gradient-blue {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 </style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+            const date = new Date();
+            date.setMonth(date.getMonth() - i);
+            months.push(date.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }));
+        }
+
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Revenue (Rp)',
+                    data: @json($monthlyRevenueData),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rp ' + context.parsed.y.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'Rp ' + (value / 1000000).toFixed(0) + 'jt';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Booking Trends Chart
+    const bookingCtx = document.getElementById('bookingChart');
+    if (bookingCtx) {
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+            const date = new Date();
+            date.setMonth(date.getMonth() - i);
+            months.push(date.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }));
+        }
+
+        new Chart(bookingCtx, {
+            type: 'bar',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Jumlah Booking',
+                    data: @json($monthlyBookingsData),
+                    backgroundColor: 'rgba(251, 146, 60, 0.8)',
+                    borderColor: '#f97316',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 13
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
 @endsection

@@ -38,4 +38,31 @@ class Cars extends Model
     {
         return $this->hasMany(Bookings::class, 'car_id');
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class, 'car_id')->where('is_approved', true);
+    }
+
+    // Get average rating
+    public function getAverageRating()
+    {
+        return $this->reviews()->avg('rating') ?? 0;
+    }
+
+    // Get total reviews count
+    public function getReviewsCount()
+    {
+        return $this->reviews()->count();
+    }
+
+    // Get rating distribution
+    public function getRatingDistribution()
+    {
+        $distribution = [];
+        for ($i = 5; $i >= 1; $i--) {
+            $distribution[$i] = $this->reviews()->where('rating', $i)->count();
+        }
+        return $distribution;
+    }
 }
