@@ -15,9 +15,16 @@ class AuthenticatedSessionController extends Controller
 
     public function create(): View
     {
-
-        if (!session()->has('url.intended') && url()->previous() !== route('login')) {
-            session(['url.intended' => url()->previous()]);
+        // Jangan simpan URL landing page sebagai intended redirect
+        $previousUrl = url()->previous();
+        $isLandingPage = str_contains($previousUrl, 'localhost:5173') || 
+                         str_contains($previousUrl, '5173') ||
+                         $previousUrl === url('/');
+        
+        if (!session()->has('url.intended') && 
+            $previousUrl !== route('login') && 
+            !$isLandingPage) {
+            session(['url.intended' => $previousUrl]);
         }
 
         return view('auth.login');
@@ -33,6 +40,12 @@ class AuthenticatedSessionController extends Controller
         $defaultRedirect = $user->role === 'admin'
             ? route('admin.dashboard')
             : route('user.dashboard');
+
+        // Hapus intended URL jika mengarah ke landing page
+        $intendedUrl = session('url.intended');
+        if ($intendedUrl && (str_contains($intendedUrl, 'localhost:5173') || str_contains($intendedUrl, '5173'))) {
+            session()->forget('url.intended');
+        }
 
         return redirect()->intended($defaultRedirect);
     }

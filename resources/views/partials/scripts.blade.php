@@ -3,6 +3,7 @@
 <script src="{{ asset('assets/js/plugins/perfect-scrollbar.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/smooth-scrollbar.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/chartjs.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
   var ctx1 = document.getElementById("chart-line")?.getContext("2d");
@@ -46,3 +47,5 @@
 </script>
 <script async defer src="https://buttons.github.io/buttons.js"></script>
 <script src="{{ asset('assets/js/argon-dashboard.min.js?v=2.1.0') }}"></script>
+
+@stack('scripts')

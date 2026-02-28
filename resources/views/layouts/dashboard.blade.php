@@ -16,17 +16,97 @@
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
   <!-- Google Material Symbols -->
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+  <!-- Flatpickr Date Picker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  
+  @stack('styles')
+  
+  <style>
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    .main-content {
+      background: transparent !important;
+    }
+
+    .content-wrapper {
+      background: transparent;
+      min-height: calc(100vh - 2rem);
+      padding-bottom: 2rem;
+    }
+
+    /* Smooth Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    /* Page animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .content-wrapper > * {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    /* Remove default dark background */
+    .min-height-300 {
+      display: none;
+    }
+
+    /* Better card shadows */
+    .card {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08) !important;
+      border: none !important;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    /* Footer improvements */
+    .footer {
+      background: transparent !important;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      margin-top: 2rem;
+    }
+  </style>
 </head>
 
-<body class="g-sidenav-show bg-gray-100">
-  <div class="min-height-300 bg-dark position-absolute w-100"></div>
+<body class="g-sidenav-show">
 
   @include('partials.sidebar')
 
   <main class="main-content position-relative border-radius-lg">
     @include('partials.navbar')
 
-    <div class="container-fluid py-4">
+    <div class="container-fluid content-wrapper">
       @yield('content')
     </div>
 

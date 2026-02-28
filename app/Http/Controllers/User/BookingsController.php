@@ -49,6 +49,22 @@ public function create($car_id = null)
             'car_id' => 'required|exists:cars,id',
         ]);
 
+        // Cek apakah mobil sudah dibooking pada tanggal yang diminta
+        $hasConflict = Bookings::where('car_id', $request->car_id)
+            ->where(function($query) use ($request) {
+                $query->whereBetween('start_date', [$request->start_date, $request->end_date])
+                      ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
+                      ->orWhere(function($q) use ($request) {
+                          $q->where('start_date', '<=', $request->start_date)
+                            ->where('end_date', '>=', $request->end_date);
+                      });
+            })
+            ->exists();
+
+        if ($hasConflict) {
+            return redirect()->back()->with('error', 'Maaf, mobil ini sudah dibooking pada tanggal yang Anda pilih. Silakan pilih tanggal lain.');
+        }
+
         Bookings::create([
             'nama' => $request->nama,
             'no_telpon' => $request->no_telpon,

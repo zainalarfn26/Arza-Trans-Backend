@@ -25,6 +25,9 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::resource('carstype', App\Http\Controllers\Admin\CarsTypeController::class)->except(['create', 'show', 'edit']);
     Route::resource('cars', App\Http\Controllers\Admin\CarsController::class)->except('create', 'show', 'edit');
+    Route::resource('users', App\Http\Controllers\Admin\UserController::class)->except(['create', 'show', 'edit']);
+    Route::get('/bookings', [App\Http\Controllers\Admin\BookingsController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{id}', [App\Http\Controllers\Admin\BookingsController::class, 'show'])->name('bookings.show');
 });
 
 // User Routes
@@ -32,6 +35,8 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::get('/dashboard', [App\Http\Controllers\User\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/cars', [App\Http\Controllers\User\CarsListController::class, 'index'])->name('cars.index');
     Route::get('/cars/{id}', [App\Http\Controllers\User\CarsListController::class, 'show'])->name('cars.show');
+    Route::post('/cars/check-availability', [App\Http\Controllers\User\CarsListController::class, 'checkAvailability'])->name('cars.checkAvailability');
+    Route::get('/cars/{id}/booked-dates', [App\Http\Controllers\User\CarsListController::class, 'getBookedDates'])->name('cars.bookedDates');
     Route::get('/bookings/create/{car_id?}', [App\Http\Controllers\User\BookingsController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [App\Http\Controllers\User\BookingsController::class, 'store'])->name('bookings.store');
     Route::get('/bookings', [App\Http\Controllers\User\BookingsController::class, 'index'])->name('bookings.index');
